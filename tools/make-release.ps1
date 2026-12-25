@@ -101,8 +101,8 @@ ALREADY HAVE A FOOBAR2000 YOU HAVE SET UP?
       2. Double-click install.bat.
       3. Start foobar2000.
 
-  install.bat checks everything before it writes: it adds only the components you
-  are missing, and if you already use Columns UI it replaces ONLY the panel layout,
+  install.bat checks everything before it writes. It adds only the components you
+  are missing, updates Verdant's own, and if you already use Columns UI it replaces ONLY the panel layout,
   leaving your colours, fonts, playlist columns and other settings alone. It backs
   up whatever it touches and writes an uninstall script beside the backup, in
       <profile>\verdant-backup\<date>\uninstall.ps1
@@ -114,13 +114,17 @@ ALREADY HAVE A FOOBAR2000 YOU HAVE SET UP?
 REQUIREMENTS
   foobar2000 v2 (64-bit), Windows 10 or 11.
   Fonts: none to install -- it uses Segoe UI / Segoe MDL2 Assets, both built in.
-  Components: Columns UI, JSplitter, UI Wizard and Verdant's own Discord
-  component -- all bundled, installed only if missing.
+  Components. Columns UI, JSplitter, UI Wizard and Verdant's own, which provides
+  the equalizer and Discord presence. All are bundled.
 
 FIRST RUN
   Verdant reads foobar's Media Library. On a new foobar that library is empty, so
   Home, All Songs and the artist views will be blank until you add a music folder
   under Preferences > Media Library. That is expected, not a broken install.
+
+EQUALIZER
+  On the Settings page, or the button beside the volume slider. It is OFF until
+  you switch it on.
 
 DISCORD
   Verdant shows the playing track on your Discord profile: song, artist, album,
@@ -163,6 +167,9 @@ UNINSTALL
   tracks had no lyrics online. The theme creates it while it runs, not the
   installer, so uninstall.ps1 does not know about it. It is allowed up to a
   gigabyte by default, so it is worth deleting by hand.
+
+  Your equalizer presets are in <profile>\verdant-eq.json. Delete it too if you
+  do not want to keep them.
 
 NOTES
   Verdant restyles your local library. It does not connect to Spotify's service.

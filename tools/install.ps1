@@ -12,11 +12,12 @@
         - finds your foobar2000 (portable or standard)
         - backs up anything it replaces, and writes an uninstall script beside the backup
         - copies the theme into <profile>\verdant\
-        - installs any of the three required components you don't already have
+        - installs any of the required components you don't already have, and brings
+          Verdant's own (foo_verdant) up to the version in this package
         - applies the layout, by whichever of two routes suits your setup
 
     What it will NOT do
-        Overwrite anything that already exists except its own theme folder. Your library,
+        Overwrite anything that already exists except its own theme folder and component. Your library,
         playlists, output device, DSPs and component settings are left alone. If you already
         run Columns UI, even your colours, fonts and playlist columns survive -- only the
         panel layout is replaced.
@@ -194,7 +195,8 @@ Copy-Tree $Payload.Theme $themeDest $true
 Ok ("theme -> {0}" -f $themeDest)
 
 # ---------------------------------------------------------------------------
-# 5. components -- only the ones that are missing, never a downgrade
+# 5. components -- other people's only when missing, never a downgrade; ours always matches
+#    the theme, because an older foo_verdant has no equalizer for the new panel to drive
 # ---------------------------------------------------------------------------
 Step '[5/6] Components'
 $compDest = Join-Path $fb.Profile 'user-components-x64'
@@ -206,12 +208,22 @@ if ($SkipComponents) {
     New-Item -ItemType Directory -Force -Path $compDest | Out-Null
     foreach ($c in Get-ChildItem $Payload.Comp -Directory) {
         $target = Join-Path $compDest $c.Name
-        if (Test-Path $target) {
-            Note ("{0} -- already installed, left alone" -f $c.Name)
-        } else {
+        if (-not (Test-Path $target)) {
             Copy-Tree $c.FullName $target $false
             [void]$added.Add($target)
             Ok ("{0} -- installed" -f $c.Name)
+        } elseif ($c.Name -eq 'foo_verdant') {
+            $new = Join-Path $c.FullName 'foo_verdant.dll'
+            $old = Join-Path $target 'foo_verdant.dll'
+            if ((Test-Path $old) -and (Get-FileHash $old).Hash -eq (Get-FileHash $new).Hash) {
+                Note ("{0} -- already up to date" -f $c.Name)
+            } else {
+                if (-not (Save-Existing $old)) { [void]$added.Add($old) }
+                Copy-Tree $c.FullName $target $false
+                Ok ("{0} -- updated" -f $c.Name)
+            }
+        } else {
+            Note ("{0} -- already installed, left alone" -f $c.Name)
         }
     }
 }
@@ -271,7 +283,11 @@ $un += '$ErrorActionPreference = ''Stop'''
 $un += 'if (Get-Process -Name foobar2000 -ErrorAction SilentlyContinue) { Write-Host "close foobar2000 first"; exit 1 }'
 $un += '$backup = Split-Path -Parent $MyInvocation.MyCommand.Path'
 foreach ($a in $added)    { $un += ('if (Test-Path "{0}") {{ Remove-Item -Recurse -Force "{0}"; Write-Host "removed {0}" }}' -f $a) }
-foreach ($r in $restored) { $un += ('Copy-Item (Join-Path $backup "{0}") -Destination "{1}" -Recurse -Force; Write-Host "restored {1}"' -f (Split-Path -Leaf $r), $r) }
+foreach ($r in $restored) {
+    # a folder has to go first, or Copy-Item puts the backup inside it instead of in its place
+    $un += ('if ((Test-Path (Join-Path $backup "{0}")) -and (Test-Path "{1}" -PathType Container)) {{ Remove-Item -Recurse -Force "{1}" }}' -f (Split-Path -Leaf $r), $r)
+    $un += ('Copy-Item (Join-Path $backup "{0}") -Destination "{1}" -Recurse -Force; Write-Host "restored {1}"' -f (Split-Path -Leaf $r), $r)
+}
 $un += 'Write-Host "Verdant uninstalled."'
 $un -join "`r`n" | Set-Content -Path (Join-Path $backupDir 'uninstall.ps1') -Encoding utf8
 
