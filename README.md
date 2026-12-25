@@ -49,8 +49,8 @@ music library and playlists into a clean, dark, Spotify-inspired interface.
 
 - **Home** — a horizontal shelf of your playlists with 2×2 cover mosaics, above a grid of every
   artist in your library.
-- **Playlist view** — gradient header tinted from the cover art, sortable by title / artist / album,
-  inline rename, delete, and drag-and-drop import **with duplicate detection**.
+- **Playlist view** — gradient header tinted from the cover art, in its own order or sorted by title, artist or album,
+  inline rename, delete, and drag-and-drop import **with duplicate detection**. Playback follows the order on screen.
 - **All Songs** — your entire library in one virtualised list, optionally grouped by artist, album,
   or both. Handles thousands of tracks without stuttering.
 - **Search** — instant, across artists and tracks, as you type.
@@ -62,7 +62,8 @@ music library and playlists into a clean, dark, Spotify-inspired interface.
   real PCM. Two visualizer styles.
 - **Normalize volume** — one button that levels your whole library so you stop reaching for the
   volume knob between albums.
-  the "next up" list is the _actual_ upcoming order, not a guess.
+- **Equalizer** with ten bands, preamp, bass and treble, a response curve, ready-made presets and
+  your own. It sits on the Settings page.
 - **Discord presence** — the playing track on your Discord profile, with album art and a live
   progress bar, the way Spotify does it. On by default.
 - **Album art cached on disk** — covers are read from your library once, downscaled, and kept in the
@@ -98,6 +99,7 @@ The **gear** at the top right
 | ------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **UI scale**              | Auto            | Scales every font, icon and the title bar. Auto follows your display's scaling                                                                                                          |
 | **Output ceiling**        | Full range      | Lowers the top of the volume slider, in dB below foobar's own maximum                                                                                                                   |
+| **Equalizer**             | Off             | Shapes the sound with presets you can edit, delete and add to                                                                                                                           |
 | **Wheel step**            | Normal (180 px) | How far one wheel notch scrolls a list                                                                                                                                                  |
 | **Discord presence**      | On              | Shows the playing track on your Discord profile. Off turns it off completely                                                                                                            |
 | **Cache artwork on disk** | On              | Keeps covers between restarts instead of re-reading them from your library every launch                                                                                                 |
@@ -122,8 +124,8 @@ fresh foobar has an empty library, so add a music folder under Preferences → *
 **Is this a theme or a skin?** Both words get used for the same thing in the foobar2000 world.
 Verdant is a full visual replacement.
 
-**Will it change how my music sounds?** No. Verdant is purely visual. The one exception is
-_Normalize volume_, which you have to switch on yourself and which uses foobar2000's own ReplayGain.
+**Will it change how my music sounds?** Only if you switch something on. The equalizer and
+_Normalize volume_ both start off. Normalize volume uses foobar2000's own ReplayGain.
 
 **Does it work with foobar2000 v1.x?** No, v2 64-bit only.
 
