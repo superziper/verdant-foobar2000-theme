@@ -79,9 +79,11 @@ var CFG_CACHE_MB = [
    setting would be an index rather than a grouping. They are named after what the user
    came looking for, such as the lyrics being out of time, rather than after the part of
    the theme that implements it. */
+var cfgJumpEq = false, // the bar button asked for the equalizer
+  CFG_EQ_Y = -1; // the scroll position that shows it
 function cfgModel() {
   var sc = cfgScaleOpts();
-  return [
+  var rows = [
     { kind: "group", label: "Interface" },
     {
       k: "scale",
@@ -166,6 +168,21 @@ function cfgModel() {
       label: artDiskUsageText(),
     },
   ];
+  // after the Playback rows, which is where the Lyrics heading starts
+  var at = 0;
+  while (rows[at].label !== "Lyrics") at++;
+  if (eqPresent)
+    rows.splice(at, 0, { kind: "group", label: "Equalizer" }, { kind: "eq" });
+  else
+    rows.splice(at, 0, {
+      k: "eq",
+      kind: "switch",
+      on: false,
+      enabled: false,
+      label:
+        "The equalizer needs the foo_verdant component, which is not installed",
+    });
+  return rows;
 }
 
 /* Row heights come from the FONTS, not from constants: the whole point of the scale setting is
@@ -176,6 +193,8 @@ function drawSettings(gr, r) {
   CFG_SWITCH = [];
   CFG_BTN = [];
   CFG_ROWS = [];
+  EQ_HB = [];
+  EQ_SL = [];
   var lx = r.x + M.cpad,
     w = r.w - M.cpad * 2,
     cropY = r.y + r.h;
@@ -249,6 +268,7 @@ function drawSettings(gr, r) {
      less, because the page header above it already supplies the gap. */
   for (i = 0; i < rows.length; i++) {
     var hh = rows[i].kind === "group" ? (i === 0 ? lhG + 10 : lhG + 56) : rowH;
+    if (rows[i].kind === "eq") hh = eqLayout(gr).h;
     hgt.push(hh);
     yof.push(acc);
     acc += hh;
@@ -268,6 +288,13 @@ function drawSettings(gr, r) {
   var viewH = Math.max(0, cropY - top),
     contentH = acc;
   CFG_MAXPX = Math.max(0, contentH - viewH);
+  for (i = 0; i < rows.length; i++)
+    if (rows[i].kind === "eq")
+      CFG_EQ_Y = clampPx(yof[i - 1] + hgt[i - 1] - lhG - 16, CFG_MAXPX);
+  if (cfgJumpEq) {
+    cfgJumpEq = false;
+    cfgScroll = cfgScrollT = Math.max(0, CFG_EQ_Y);
+  }
   cfgScroll = clampPx(cfgScroll, CFG_MAXPX);
   cfgScrollT = clampPx(cfgScrollT, CFG_MAXPX);
   var openA = null,
@@ -287,6 +314,10 @@ function drawSettings(gr, r) {
       var gy = ry + rh - lhG;
       if (gy >= top && gy + lhG <= cropY)
         tL(gr, row.label, FONT.cfgGroup, COL.text, lx, gy, colW, lhG);
+      continue;
+    }
+    if (row.kind === "eq") {
+      drawEqBlock(gr, lx, ry, colW, top, cropY);
       continue;
     }
     var cy = ry + Math.round((rh - ph) / 2);
@@ -425,6 +456,7 @@ function drawSettings(gr, r) {
     hv(r.x, top, r.x + r.w, cropY) || drag === "scroll",
   );
 
+  drawEqMenu(gr, r.y + 8, cropY);
   // last, so it floats over the rows; the panel's own edges are the lines it may not cross
   CFG_HB =
     openA && openR

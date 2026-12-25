@@ -251,6 +251,7 @@ function toggleSettings() {
     view = "settings";
     cfgMenu = null;
     cfgScroll = cfgScrollT = 0;
+    eqSend(eqIsOn()); // wakes the low-latency mode, so the first slider move is not slow
   }
   repaintAll();
 }
@@ -490,6 +491,7 @@ function drawMain(gr) {
     CFG_SWITCH = [];
     CFG_BTN = [];
     cfgMenu = null;
+    clearEqHits();
   }
   applyKeyMode();
   if (view === "search") startCaret();
@@ -538,6 +540,7 @@ function on_mouse_lbtn_down(x, y) {
     plSortMenuOpen ||
     vizMenuOpen ||
     cfgMenu ||
+    eqMenu ||
     dupPrompt ||
     rgPrompt
   )
@@ -567,6 +570,10 @@ function on_mouse_lbtn_down(x, y) {
     drag = "scroll";
     setScroll(y);
     return;
+  }
+  if ((eqDrag = eqSliderAt(x, y))) {
+    drag = "eq";
+    eqDragTo(x, y);
   }
 }
 function on_mouse_rbtn_up(x, y) {
@@ -694,7 +701,10 @@ function doCtrl(act) {
   else if (act === "prev") doPrev();
   else if (act === "shuffle") toggleShuffle();
   else if (act === "repeat") cycleRepeat();
-  else if (act === "fullscreen") {
+  else if (act === "eq") {
+    toggleEq();
+    return;
+  } else if (act === "fullscreen") {
     enterFullscreen();
     return;
   }
@@ -788,6 +798,13 @@ function on_mouse_lbtn_up(x, y) {
     drag = null;
     return;
   }
+  if (drag === "eq") {
+    drag = null;
+    eqRelease();
+    return;
+  }
+  if (view === "settings" && !fsMode && !drag && !cfgMenu && eqClick(x, y))
+    return;
   if (drag === "scroll" || drag === "scrollh" || drag === "scrolln") {
     var wasH = drag === "scrollh";
     drag = null;
@@ -1022,10 +1039,17 @@ function on_mouse_lbtn_dblclk(x, y) {
     plSortMenuOpen ||
     vizMenuOpen ||
     cfgMenu ||
+    eqMenu ||
     dupPrompt ||
     rgPrompt
   )
     return;
+  var s = eqSliderAt(x, y); // double click zeroes a slider
+  if (s) {
+    eqSet(s.id, 0);
+    eqRelease();
+    return;
+  }
   var t = hit(HB_TR, x, y);
   if (t) playRow(t);
 }
@@ -1081,6 +1105,10 @@ function hoverSig(x, y) {
     i = hitIdx(CFG_HB, x, y);
     return i < 0 ? "cg" : "cg" + i;
   }
+  if (view === "settings" && x >= R.main.x && x < R.queue.x) {
+    var es = eqHoverSig(x, y);
+    if (es || eqMenu) return es;
+  }
   if ((i = hitIdx(HB_DOTS, x, y)) >= 0) return "d" + i;
   if (y < TBH) {
     if (HB_GEAR && inRect(x, y, HB_GEAR)) return "gear";
@@ -1131,6 +1159,10 @@ function on_mouse_move(x, y) {
     setScroll(y);
     return;
   }
+  if (drag === "eq") {
+    eqDragTo(x, y);
+    return;
+  }
   if (drag === "scrollh") {
     setScrollH(x);
     return;
@@ -1155,7 +1187,8 @@ function on_mouse_move(x, y) {
       rgPrompt ||
       sgMenuOpen ||
       plSortMenuOpen ||
-      cfgMenu
+      cfgMenu ||
+      eqMenu
     )
       repaintAll();
     else {
@@ -1206,7 +1239,8 @@ function on_mouse_leave() {
       rgPrompt ||
       sgMenuOpen ||
       plSortMenuOpen ||
-      cfgMenu
+      cfgMenu ||
+      eqMenu
     )
       repaintAll();
     else repaintZone(hoverZoneKey);
@@ -1251,7 +1285,8 @@ function on_char(code) {
     !sgMenuOpen &&
     !plSortMenuOpen &&
     !vizMenuOpen &&
-    !cfgMenu
+    !cfgMenu &&
+    !eqMenu
   ) {
     try {
       fb.PlayOrPause();
@@ -1600,3 +1635,4 @@ artDiskInit(); // load the on-disk art index, so the very first paint can alread
 artStatLater(); // and say, once the art has settled, where this launch actually got it from
 startMemWatch(); // caches grow into the component's spare memory and back off as it fills
 drpSync(); // make foo_verdant agree with the Discord property before anything plays
+eqInit(); // saved presets, and whether the component can apply them

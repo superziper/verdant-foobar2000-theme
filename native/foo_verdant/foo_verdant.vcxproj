@@ -93,6 +93,7 @@
     </ClCompile>
     <ClCompile Include="src\art.cpp" />
     <ClCompile Include="src\discord_ipc.cpp" />
+    <ClCompile Include="src\eq.cpp" />
     <ClCompile Include="src\presence.cpp" />
   </ItemGroup>
   <ItemGroup>

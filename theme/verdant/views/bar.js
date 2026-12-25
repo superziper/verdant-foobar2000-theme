@@ -118,6 +118,7 @@ function drawBar(gr) {
     volX = fsx - 24 - volW,
     volY = gearC - 2;
   drawIcon(gr, "volume", COL.text2, volX - 32, gearC - 13, 26, 26, 22);
+  if (eqPresent) ctrlBtn(gr, "tune", volX - 58, gearC, eqIsOn(), "eq", 16, 22);
   HB_VOL = drawTrackBar(
     gr,
     volX,

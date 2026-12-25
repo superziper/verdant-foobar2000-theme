@@ -53,6 +53,7 @@ include("data/lyrics.js");
 include("data/lyrfetch.js");
 include("data/replaygain.js");
 include("data/discord.js");
+include("data/eq.js");
 include("data/dedupe.js");
 include("data/playlist_edit.js");
 
@@ -67,6 +68,7 @@ include("views/artist.js");
 include("views/songs.js");
 include("views/search.js");
 include("views/settings.js");
+include("views/eq.js");
 include("views/queue.js");
 include("views/bar.js");
 include("views/fullscreen.js");

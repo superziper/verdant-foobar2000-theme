@@ -124,6 +124,7 @@ var GLYPH = {
   more: chr(0xe712),
   clock: chr(0xe823),
   settings: chr(0xe713),
+  tune: chr(0xe9e9),
   toggleOn: chr(0xe8fb),
   toggleOff: chr(0xe711),
   cmin: chr(0xe921),
@@ -221,6 +222,7 @@ var ICONS = {
     "c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32" +
     "c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 15.6 12 3.6 3.6 0 0 1 12 15.6z'/>",
   chevron: "<path d='M7 10l5 5 5-5z'/>",
+  tune: "<path d='M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z'/>",
   sortAsc:
     "<path d='M4 12l1.41 1.41L11 7.83V20h2V7.83l5.59 5.58L20 12l-8-8-8 8z'/>",
   sortDesc:
