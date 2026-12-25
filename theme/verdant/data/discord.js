@@ -18,7 +18,7 @@ var drpPresent = false,
    of the main menu, so this runs once at load and never from a paint, and renaming the
    item in the component cannot silently break the toggle. Finding the command is also
    what proves the component is there, rather than asking utils.CheckComponent, whose
-   file name (foo_verdant.dll) and declared name (Verdant Discord Presence) would each
+   file name (foo_verdant.dll) and declared name (Verdant) would each
    answer no to the other string. */
 function drpFind() {
   drpPresent = false;

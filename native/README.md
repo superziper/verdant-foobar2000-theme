@@ -1,8 +1,8 @@
 # native/ — Verdant's own foobar2000 component
 
 Verdant is a JavaScript theme, and almost everything it does belongs in JavaScript. This
-folder holds the one thing that cannot be: **`foo_verdant`**, a small component that shows the
-playing track on your Discord profile.
+folder holds the two things that cannot be, both in **`foo_verdant`**, a small component that
+runs the equalizer and shows the playing track on your Discord profile.
 
 ```
 native/
@@ -12,13 +12,29 @@ native/
       stdafx.h              PCH; takes the plain SDK header, not the ATL one
       discord_ipc.h/.cpp    the pipe client -- Win32 + std only, knows nothing about foobar
       presence.cpp          the foobar2000 glue: playback -> activity, menu toggle, TF field
+      eq.cpp                the equalizer DSP and the command that applies its settings
     scripts/
       get-sdk.ps1           fetches the pinned foobar2000 SDK into native\sdk\ (gitignored)
       build.ps1             finds MSBuild via vswhere, builds, optionally deploys
   sdk/                      fetched, not committed
 ```
 
-## Why a component at all
+## The equalizer
+
+A panel script can switch between saved DSP chains but cannot set a DSP's parameters, so the
+filters have to live here. The theme decides everything, including presets and preamp, writes
+the result to `verdant-eq.txt` in the profile and runs `Playback/Apply Verdant equalizer`. The
+command adds, updates or removes its own entry in the playback chain and touches nothing else.
+That text is also the DSP preset, so foobar2000 brings the sound back after a restart without
+the panel.
+
+The command also holds foobar2000's live edit mode for a minute. Without it a change took up
+to 2.5 seconds to be heard, and with it under one.
+
+One biquad is kept per band, flat ones included, so a filter's memory never moves to another
+band when the settings change.
+
+## Why a component for Discord
 
 Discord's presence is tied to a **persistent duplex connection**: you open
 `\\.\pipe\discord-ipc-N`, send a handshake, read `READY`, then push `SET_ACTIVITY` frames on

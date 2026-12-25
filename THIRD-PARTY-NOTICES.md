@@ -3,7 +3,7 @@
 Verdant itself is MIT licensed (see [LICENSE](LICENSE)). That licence covers Verdant's own work:
 everything under `theme/`, `tools/`, `dist-config/` and `docs/`.
 
-That licence also covers **`foo_verdant`**, the Discord presence component — its source is under
+That licence also covers **`foo_verdant`**, the equalizer and Discord presence component — its source is under
 `native/` and it is Verdant's own work, not a third party's. It links the **foobar2000 SDK**
 (© Peter Pawlowski, used under the SDK's own licence, fetched at build time rather than
 redistributed here) and uses no third-party libraries beyond it.

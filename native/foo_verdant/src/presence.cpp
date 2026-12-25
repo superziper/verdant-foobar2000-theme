@@ -4,7 +4,8 @@
 #include "discord_ipc.h"
 
 // ----------------------------------------------------------------------------------------
-// foo_verdant -- Verdant's own Discord presence component.
+// foo_verdant -- Verdant's own component. This file is its Discord half; eq.cpp is the
+// equalizer.
 //
 // Scope is deliberately narrow: this owns the pipe to Discord and nothing else. Every
 // decision that could live in JavaScript does live in JavaScript, in the Verdant panel --
@@ -17,11 +18,9 @@
 // ----------------------------------------------------------------------------------------
 
 DECLARE_COMPONENT_VERSION(
-    "Verdant Discord Presence",
-    "1.0.0",
-    "Shows the playing track on your Discord profile.\n"
-    "\n"
-    "Part of Verdant, a Spotify-style theme for foobar2000.\n"
+    "Verdant",
+    "1.5.0",
+    "The equalizer and Discord presence for Verdant, a Spotify-style theme for foobar2000.\n"
     "https://github.com/superziper/verdant-foobar2000-theme\n"
     "\n"
     "Talks to the local Discord client over its IPC pipe. Track title, artist and album are\n"
