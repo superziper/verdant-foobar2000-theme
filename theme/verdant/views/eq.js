@@ -172,7 +172,7 @@ function eqCurve(gr, x, y, w, h, lo, hi, on) {
 function eqDropMenu(gr, anchor, items, cur, top, bottom) {
   var out = [],
     ih = 34,
-    cw = 170,
+    cw = eqU(136), // or as wide as the longest entry, up to a point
     below = bottom - anchor.y1 - 20,
     above = anchor.y0 - top - 20,
     up = below < items.length * ih && above > below,
@@ -180,6 +180,9 @@ function eqDropMenu(gr, anchor, items, cur, top, bottom) {
     cols = Math.max(1, Math.ceil(items.length / rows)),
     i;
   rows = Math.min(rows, Math.ceil(items.length / cols));
+  for (i = 0; i < items.length; i++)
+    cw = Math.max(cw, gr.CalcTextWidth(items[i][0], FONT.pl) + 30);
+  cw = Math.min(cw, eqU(220));
   var bw = cols * cw + 10,
     bh = rows * ih + 10,
     iy = up ? anchor.y0 - 6 - bh : anchor.y1 + 6,

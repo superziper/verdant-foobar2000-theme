@@ -52,6 +52,7 @@ var eqPresent = false,
   eqPreset = "Flat", // the preset the sliders started from
   eqCur = null, // {g:[10], pre, auto, bass, treble}
   eqUser = {}, // saved presets by name: new ones, and edited built-ins
+  eqHidden = [], // built-in presets the user deleted; Restore brings them back
   eqPushT = null,
   eqPushAgain = false;
 
@@ -93,7 +94,8 @@ function eqNames() {
     own = [],
     i,
     k;
-  for (i = 0; i < EQ_BUILTIN.length; i++) out.push(EQ_BUILTIN[i][0]);
+  for (i = 0; i < EQ_BUILTIN.length; i++)
+    if (eqHidden.indexOf(EQ_BUILTIN[i][0]) < 0) out.push(EQ_BUILTIN[i][0]);
   for (k in eqUser) if (eqHas(k) && eqBuiltinIdx(k) < 0) own.push(k);
   own.sort();
   return out.concat(own);
@@ -113,7 +115,11 @@ function eqSave() {
   try {
     utils.WriteTextFile(
       p,
-      JSON.stringify({ preset: eqPreset, cur: eqCur, user: eqUser }, null, 2),
+      JSON.stringify(
+        { preset: eqPreset, cur: eqCur, user: eqUser, hidden: eqHidden },
+        null,
+        2,
+      ),
       false,
     );
   } catch (e) {}
@@ -127,7 +133,19 @@ function eqLoad() {
     d = null;
   }
   if (d && d.user) eqUser = d.user;
-  if (d && d.preset && (eqHas(d.preset) || eqBuiltinIdx(d.preset) >= 0))
+  // Flat stays whatever the file says: it is what a delete falls back to
+  eqHidden = [];
+  if (d && d.hidden && d.hidden.length)
+    for (var i = 0; i < EQ_BUILTIN.length; i++) {
+      var n = EQ_BUILTIN[i][0];
+      if (n !== "Flat" && d.hidden.indexOf(n) >= 0) eqHidden.push(n);
+    }
+  if (
+    d &&
+    d.preset &&
+    (eqHas(d.preset) || eqBuiltinIdx(d.preset) >= 0) &&
+    eqHidden.indexOf(d.preset) < 0
+  )
     eqPreset = d.preset;
   eqCur = d && d.cur ? eqClean(d.cur) : eqStored(eqPreset);
 }
@@ -325,7 +343,8 @@ function eqAskName(title, dflt) {
   }
   s = String(s).replace(/^\s+|\s+$/g, "");
   if (!s || s === "__proto__") return "";
-  var names = eqNames(),
+  // deleted built-ins keep their names too, or Restore would have two of one
+  var names = eqNames().concat(eqHidden),
     i;
   for (i = 0; i < names.length; i++)
     if (names[i].toLowerCase() === s.toLowerCase()) {
@@ -367,7 +386,12 @@ function eqAct(act) {
     } catch (e) {}
     if (ok !== 1) return;
     delete eqUser[eqPreset];
+    if (eqBuiltinIdx(eqPreset) >= 0) eqHidden.push(eqPreset);
     eqSelect("Flat");
+  } else if (act === "restore") {
+    eqHidden = [];
+    eqSave();
+    repaintAll();
   } else if (act === "reset") {
     delete eqUser[eqPreset];
     eqSelect(eqPreset);
@@ -380,7 +404,9 @@ function eqActions() {
       ["New", "new"],
       ["Duplicate", "duplicate"],
     ];
-  if (own) out.push(["Rename", "rename"], ["Delete", "delete"]);
+  if (own) out.push(["Rename", "rename"]);
   else if (eqHas(eqPreset) || eqModified()) out.push(["Reset", "reset"]);
+  if (eqPreset !== "Flat") out.push(["Delete", "delete"]);
+  if (eqHidden.length) out.push(["Restore default presets", "restore"]);
   return out;
 }
