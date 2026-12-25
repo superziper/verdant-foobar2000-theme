@@ -68,7 +68,7 @@ function drawPlaylist(gr, r) {
     sortY,
     sortPillW,
     38,
-    "Sort: " + labelOf(PL_SORTS, plSort, "Artist"),
+    "Sort: " + labelOf(PL_SORTS, plSort, "Custom order"),
     plSortMenuOpen,
   );
   drawSortDirBtn(gr, sortX + sortPillW + sortGap, sortY, sortDirW, 38);

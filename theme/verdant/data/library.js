@@ -690,13 +690,14 @@ function invalidateItems() {
 
 /* ---- Playlist view sort: only reorders how rows are DISPLAYED. Native item indices (playback,
    row menu, drag targets) are untouched, so order[displayRow] maps to the real item index. */
-var plSort = "artist",
+var plSort = "custom", // the playlist's own order, so the screen and playback agree
   plSortDir = "asc",
   plSortMenuOpen = false,
   PL_SORT_HB = [],
   HB_PLSORT = null,
   HB_PLSORTDIR = null;
 var PL_SORTS = [
+  ["Custom order", "custom"],
   ["Title", "title"],
   ["Artist", "artist"],
   ["Album", "album"],
@@ -738,7 +739,7 @@ function buildPlOrder(pi) {
         cmpK(k.l[a], k.l[b]) || cmpK(k.a[a], k.a[b]) || cmpK(k.t[a], k.t[b])
       );
     });
-  else
+  else if (plSort === "artist")
     order.sort(function (a, b) {
       return (
         cmpK(k.a[a], k.a[b]) || cmpK(k.l[a], k.l[b]) || cmpK(k.t[a], k.t[b])

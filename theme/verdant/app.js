@@ -1522,6 +1522,13 @@ function on_http_request_done(task_id, success, response_text, status) {
 
 /* ------------------------- playback callbacks ------------------------- */
 function on_playback_new_track() {
+  if (resumeAt) {
+    var at = resumeAt;
+    resumeAt = 0;
+    try {
+      fb.PlaybackTime = at;
+    } catch (e) {}
+  }
   updateNP();
   // shuffle + loop-all: on wrapping from the last shuffled track back to the first, reshuffle the rest
   if (pbShuffle) {

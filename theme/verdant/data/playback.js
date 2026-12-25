@@ -85,7 +85,8 @@ function handleArray(pi) {
   return a;
 }
 function sameHandle(a, b) {
-  return !!(a && b && a.Path === b.Path);
+  // SubSong too: the tracks of a cue sheet or a chaptered file share one path
+  return !!(a && b && a.Path === b.Path && a.SubSong === b.SubSong);
 }
 function indexOfHandle(arr, h) {
   if (!h) return -1;
@@ -101,6 +102,9 @@ function shuffleArr(a) {
   }
   return a;
 }
+/* Restarting the current track from another playlist has to pick up where it was, and a seek
+   sent before foobar has opened the track is ignored. on_playback_new_track sends it. */
+var resumeAt = 0;
 function playShuffled(pi, startHandle, name, preservePos) {
   // build hidden shuffled copy of pi (start first) and play it
   var arr = handleArray(pi);
@@ -111,6 +115,10 @@ function playShuffled(pi, startHandle, name, preservePos) {
     if (ci >= 0) arr.splice(ci, 1);
     arr.unshift(startHandle);
   }
+  playCopy(arr, 0, name, preservePos);
+}
+// play arr from idx out of the hidden copy; name is the playlist it was taken from
+function playCopy(arr, idx, name, preservePos) {
   if (name !== undefined && !isHiddenPl(name)) shufSrcName = name;
   var pl = plman.FindOrCreatePlaylist(SHUF, true);
   try {
@@ -122,16 +130,12 @@ function playShuffled(pi, startHandle, name, preservePos) {
   var savedActive = plman.ActivePlaylist,
     wasActive = fb.IsPlaying || fb.IsPaused,
     pos = fb.PlaybackTime;
-  plman.ExecutePlaylistDefaultAction(pl, 0);
+  resumeAt = preservePos && wasActive && pos > 0 ? pos : 0;
+  plman.ExecutePlaylistDefaultAction(pl, idx);
   try {
     plman.ActivePlaylist = savedActive;
   } catch (e) {} // keep the user's viewed playlist, not the hidden one
-  if (preservePos && wasActive && pos > 0) {
-    try {
-      fb.PlaybackTime = pos;
-    } catch (e) {}
-  }
-  lastShufIdx = 0;
+  lastShufIdx = idx;
   invalidateItems();
 }
 // on loop-around, reshuffle the tail in place so the next pass differs (item 0 stays put, no restart)
@@ -158,37 +162,40 @@ function shuffleEnterFromCurrent() {
   if (src < 0) return;
   playShuffled(src, NP, plman.GetPlaylistName(src), true);
 }
-function shuffleExitToSource() {
-  // shuffle OFF: resume the real playlist at the current track, in order
-  var si = playlistOfName(shufSrcName);
-  if (si < 0) return;
-  var it = getItems(si),
-    idx = 0;
-  if (it) {
-    for (var i = 0; i < it.Count; i++)
-      if (sameHandle(it[i], NP)) {
-        idx = i;
-        break;
-      }
-  }
+/* Without shuffle, what plays next is what is listed next. In the playlist's own order foobar
+   does that by itself; under any other sort it takes a copy laid out the way the screen is. */
+function playInViewOrder(pi, item, preservePos) {
   var savedActive = plman.ActivePlaylist,
     wasActive = fb.IsPlaying || fb.IsPaused,
     pos = fb.PlaybackTime;
-  plman.ExecutePlaylistDefaultAction(si, idx);
-  try {
-    plman.ActivePlaylist = savedActive;
-  } catch (e) {}
-  if (wasActive && pos > 0) {
-    try {
-      fb.PlaybackTime = pos;
-    } catch (e) {}
+  if (plSort === "custom" && plSortDir === "asc") {
+    resumeAt = preservePos && wasActive && pos > 0 ? pos : 0;
+    plman.ExecutePlaylistDefaultAction(pi, item);
+    if (preservePos) {
+      try {
+        plman.ActivePlaylist = savedActive;
+      } catch (e) {}
+    }
+    return;
   }
+  var order = getPlOrder(pi),
+    it = getItems(pi),
+    arr = [];
+  for (var i = 0; i < order.length; i++) arr.push(it[order[i]]);
+  playCopy(arr, order.indexOf(item), plman.GetPlaylistName(pi), preservePos);
+}
+function shuffleExitToSource() {
+  // shuffle OFF: resume the real playlist at the current track, in the order on screen
+  var si = playlistOfName(shufSrcName);
+  if (si < 0) return;
+  var idx = indexOfHandle(handleArray(si), NP);
+  playInViewOrder(si, Math.max(0, idx), true);
 }
 function playPlaylistItem(pl, item) {
   // clicking a track: shuffle-aware
   if (pbShuffle)
     playShuffled(pl, getItems(pl)[item], plman.GetPlaylistName(pl), false);
-  else plman.ExecutePlaylistDefaultAction(pl, item);
+  else playInViewOrder(pl, item, false);
 }
 /* Queue rows jump straight to the track -- deliberately NOT playPlaylistItem(), which would
    reshuffle the hidden playlist and throw away the running order the user is looking at. */
@@ -215,7 +222,9 @@ function playQueueItem(qi) {
   if (pi >= 0 && ii >= 0) playQueueNext(pi, ii);
   else if (it.Handle) playHandleList([it.Handle], 0); // queued from outside any playlist
 }
-// is the now-playing track this playlist's shuffled source? (for highlighting the right row)
+// is the now-playing track coming from a copy of this playlist? (for highlighting the right row)
 function npIsShuffleOf(name) {
-  return pbShuffle && NP && name === shufSrcName;
+  if (!NP || name !== shufSrcName) return false;
+  var loc = playingLoc();
+  return !!(loc && loc.IsValid && loc.PlaylistIndex === playlistOfName(SHUF));
 }
